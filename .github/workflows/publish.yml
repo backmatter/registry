@@ -1,0 +1,214 @@
+name: Publish
+
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Runs third-party TeX code, so it has neither the key nor write access.
+  build:
+    name: Build and test the snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+      # The new snapshot and its digest. Empty when nothing changed.
+      snapshot: ${{ steps.build.outputs.snapshot }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Check out pqty
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: backmatter/pqty
+          ref: main
+          path: pqty
+          persist-credentials: false
+
+      - name: Record the source revision
+        id: source
+        run: echo "commit=$(git -C pqty rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the published files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: published
+          path: published
+          persist-credentials: false
+
+      - name: Build pqty
+        working-directory: pqty
+        run: cargo build --locked --bin pqty
+
+      - name: Build a snapshot if the sources changed
+        id: build
+        run: |
+          snapshot="$(date --utc +%F)"
+          if [[ -e "published/snapshots/$snapshot.json.gz" ]]; then
+            echo "Today's snapshot is published; later changes wait until tomorrow."
+            exit 0
+          fi
+          pqty/target/debug/pqty --no-config --snapshot "$snapshot" \
+            registry build --source pqty/registry --output published
+          if [[ -e "published/snapshots/$snapshot.json.gz" ]]; then
+            {
+              echo "snapshot=$snapshot"
+              echo "digest=$(jq --raw-output ".snapshots[\"$snapshot\"].digest" published/registry.json)"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up TeX Live
+        if: steps.build.outputs.snapshot != ''
+        uses: ./pqty/.github/actions/texlive
+
+      - name: Typeset every paper with the new snapshot
+        if: steps.build.outputs.snapshot != ''
+        working-directory: pqty
+        run: cargo xtask registry --published "$GITHUB_WORKSPACE/published"
+
+      - name: Keep the logs of failed papers
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: registry-logs
+          path: pqty/target/registry-logs
+          if-no-files-found: ignore
+
+      - name: Hand over the test results
+        if: steps.build.outputs.snapshot != ''
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: results
+          path: published/compat/${{ steps.build.outputs.snapshot }}.json
+          retention-days: 7
+
+  # Builds the same snapshot once more instead of taking files from the job that
+  # ran the packages. No TeX runs here.
+  sign:
+    name: Sign and commit
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+    steps:
+      - name: Check out pqty
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: backmatter/pqty
+          ref: ${{ needs.build.outputs.commit }}
+          path: pqty
+          persist-credentials: false
+
+      - name: Build pqty
+        working-directory: pqty
+        run: cargo build --locked --bin pqty
+
+      - name: Check out the published files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: published
+          path: published
+
+      - name: Build the tested snapshot again
+        if: needs.build.outputs.snapshot != ''
+        env:
+          SNAPSHOT: ${{ needs.build.outputs.snapshot }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          pqty/target/debug/pqty --no-config --snapshot "$SNAPSHOT" \
+            registry build --source pqty/registry --output published
+          test "$(jq --raw-output ".snapshots[\"$SNAPSHOT\"].digest" published/registry.json)" = "$DIGEST"
+
+      - name: Add the test results
+        if: needs.build.outputs.snapshot != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: results
+          path: published/compat
+
+      - name: Sign the index when it is new or a week old
+        id: sign
+        env:
+          SNAPSHOT: ${{ needs.build.outputs.snapshot }}
+          PQTY_REGISTRY_SIGNING_KEY: ${{ secrets.PQTY_REGISTRY_SIGNING_KEY }}
+        run: |
+          signed_at="$(jq --raw-output '.signed // "{}"' published/registry.json |
+            jq '.signed_at // 0')"
+          age=$((($(date +%s) - signed_at) / 86400))
+          if [[ -n "$SNAPSHOT" || "$age" -ge 6 ]]; then
+            pqty/target/debug/pqty --no-config registry check published
+            pqty/target/debug/pqty --no-config registry sign published
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Signed $age day(s) ago; nothing to do."
+          fi
+
+      - name: Commit
+        if: steps.sign.outputs.signed == 'true'
+        working-directory: published
+        env:
+          SOURCE: ${{ needs.build.outputs.commit }}
+        run: |
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit --quiet --message "Publish backmatter/pqty@$SOURCE"
+          git push origin HEAD:published
+
+  deploy:
+    name: Deploy
+    needs: sign
+    if: needs.sign.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check out the published files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: published
+          path: published
+          persist-credentials: false
+
+      - name: Pack the site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: published
+
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      # The CDN may serve the previous index for ten minutes.
+      - name: Wait until the new index is served
+        run: |
+          expected="$(sha256sum < published/registry.json)"
+          for _ in $(seq 40); do
+            actual="$(curl --fail --silent --show-error \
+              https://backmatter.github.io/registry/registry.json | sha256sum)"
+            [[ "$actual" == "$expected" ]] && exit 0
+            sleep 30
+          done
+          echo "::error::The site still serves another index"
+          exit 1
