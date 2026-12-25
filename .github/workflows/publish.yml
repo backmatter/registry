@@ -59,8 +59,13 @@ jobs:
             echo "Today's snapshot is published; later changes wait until tomorrow."
             exit 0
           fi
-          pqty/target/debug/pqty --no-config --snapshot "$snapshot" \
-            registry build --source pqty/registry --output published
+          # Authors' servers fail now and then. Finished downloads are kept.
+          for pause in 60 180 0; do
+            pqty/target/debug/pqty --no-config --snapshot "$snapshot" \
+              registry build --source pqty/registry --output published && break
+            [[ "$pause" -gt 0 ]] || exit 1
+            sleep "$pause"
+          done
           if [[ -e "published/snapshots/$snapshot.json.gz" ]]; then
             {
               echo "snapshot=$snapshot"
@@ -129,8 +134,12 @@ jobs:
           SNAPSHOT: ${{ needs.build.outputs.snapshot }}
           DIGEST: ${{ needs.build.outputs.digest }}
         run: |
-          pqty/target/debug/pqty --no-config --snapshot "$SNAPSHOT" \
-            registry build --source pqty/registry --output published
+          for pause in 60 180 0; do
+            pqty/target/debug/pqty --no-config --snapshot "$SNAPSHOT" \
+              registry build --source pqty/registry --output published && break
+            [[ "$pause" -gt 0 ]] || exit 1
+            sleep "$pause"
+          done
           test "$(jq --raw-output ".snapshots[\"$SNAPSHOT\"].digest" published/registry.json)" = "$DIGEST"
 
       - name: Add the test results
