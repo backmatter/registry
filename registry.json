@@ -1,0 +1,10 @@
+{
+  "schema": "pqty.registry-signed/v1",
+  "signed": "{\"schema\":\"pqty.registry-root/v1\",\"id\":\"pqty\",\"signed_at\":1798167016,\"expires_at\":1803351016,\"latest\":\"2026-12-25\",\"snapshots\":{\"2026-12-25\":{\"digest\":\"sha256:418f97365401d19bbc1ffeb0aba87a957faac2f391852fff66f8409974a1ae69\",\"size\":11407322,\"community\":{\"digest\":\"sha256:7e4ee0961d4dbcff36b2a6f4bbdbf5df47f042cda7dca3a4359be1817a040281\",\"size\":19714}}}}",
+  "signatures": [
+    {
+      "key": "ed25519:a7e5b413d286b8e685ed89fd68b55c0290c96bfca93213d004d18da24a6ac0da",
+      "signature": "0c710c8f82a4b79db5b27887f194c358a00b74f79e0b2b2b1a623bc7ac2bb916d46a1dee77ad28acf571fcee497180aa5e07409a329b9f1fe9db53f3f8886c0f"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "engines": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+  "results": [
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "acl@2025-08-19"
+      ],
+      "paper": "acl",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "aistats@2026"
+      ],
+      "paper": "aistats-2026",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "altacv@1.7.4"
+      ],
+      "paper": "altacv",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "arxiv-style@2023-08-03"
+      ],
+      "paper": "arxiv-style",
+      "passed": true
+    },
+    {
+      "engine": "lualatex",
+      "packages": [
+        "awesome-cv@1.6.1"
+      ],
+      "paper": "awesome-cv",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "colm@2026"
+      ],
+      "paper": "colm-2026",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "cvpr@2027"
+      ],
+      "paper": "cvpr-2027",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "eccv@2026"
+      ],
+      "paper": "eccv-2026",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "iclr@2025"
+      ],
+      "paper": "iclr-2025",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "iclr@2026"
+      ],
+      "paper": "iclr-2026",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "icml@2025"
+      ],
+      "paper": "icml-2025",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "icml@2026"
+      ],
+      "paper": "icml-2026",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "ieee-ras-conference@1.6b"
+      ],
+      "paper": "ieee-ras-conference",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "jmlr2e@2024-06-12"
+      ],
+      "paper": "jmlr2e",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "lipics@3.1.3"
+      ],
+      "paper": "lipics",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "mlsys@2025"
+      ],
+      "paper": "mlsys-2025",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "neurips@2024"
+      ],
+      "paper": "neurips-2024",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "neurips@2025"
+      ],
+      "paper": "neurips-2025",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "neurips@2026"
+      ],
+      "paper": "neurips-2026",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "oasics@3.1.3"
+      ],
+      "paper": "oasics",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "phd-thesis-psnpdf@2.4"
+      ],
+      "paper": "phd-thesis-psnpdf",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "tmlr@2023-06-30"
+      ],
+      "paper": "tmlr",
+      "passed": true
+    },
+    {
+      "engine": "pdflatex",
+      "packages": [
+        "usenix-conference@2020-09"
+      ],
+      "paper": "usenix-conference",
+      "passed": true
+    }
+  ],
+  "schema": "pqty.registry-compat/v1",
+  "snapshot": "2026-12-25"
+}
