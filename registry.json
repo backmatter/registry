@@ -1,10 +1,10 @@
 {
   "schema": "pqty.registry-signed/v1",
-  "signed": "{\"schema\":\"pqty.registry-root/v1\",\"id\":\"pqty\",\"signed_at\":1798286424,\"expires_at\":1803470424,\"latest\":\"2026-12-26\",\"snapshots\":{\"2026-12-25\":{\"digest\":\"sha256:418f97365401d19bbc1ffeb0aba87a957faac2f391852fff66f8409974a1ae69\",\"size\":11407322,\"community\":{\"digest\":\"sha256:7e4ee0961d4dbcff36b2a6f4bbdbf5df47f042cda7dca3a4359be1817a040281\",\"size\":19714}},\"2026-12-26\":{\"digest\":\"sha256:eb1d94321175d1e926a6759d4eaafb9c9892f63b0446e228421f04f97f51f0c6\",\"size\":11817037,\"community\":{\"digest\":\"sha256:c073a5996e92c63fc48e3a5c8738fba4f16659d5e1baa786adc8f5bf81c764c1\",\"size\":20271}}}}",
+  "signed": "{\"schema\":\"pqty.registry-root/v1\",\"id\":\"pqty\",\"signed_at\":1798811861,\"expires_at\":1803995861,\"latest\":\"2026-12-26\",\"snapshots\":{\"2026-12-25\":{\"digest\":\"sha256:418f97365401d19bbc1ffeb0aba87a957faac2f391852fff66f8409974a1ae69\",\"size\":11407322,\"community\":{\"digest\":\"sha256:7e4ee0961d4dbcff36b2a6f4bbdbf5df47f042cda7dca3a4359be1817a040281\",\"size\":19714}},\"2026-12-26\":{\"digest\":\"sha256:eb1d94321175d1e926a6759d4eaafb9c9892f63b0446e228421f04f97f51f0c6\",\"size\":11817037,\"community\":{\"digest\":\"sha256:c073a5996e92c63fc48e3a5c8738fba4f16659d5e1baa786adc8f5bf81c764c1\",\"size\":20271}}}}",
   "signatures": [
     {
       "key": "ed25519:a7e5b413d286b8e685ed89fd68b55c0290c96bfca93213d004d18da24a6ac0da",
-      "signature": "b1a584297ce18466536135962196fb75aacfc6814d4091cb112cd4a88f86e5c8f3b84ff87709b0d11a4135bb9ded390385fac953ff721d21d578f3e2a2241a02"
+      "signature": "a953e3be94e200da17a9af3ff6596a3c8d413de5474a8b25f62cda8a6b02a13e83fe5153edf88da5a5e1c4b35533409ef0f158d4805d600eb1eb3a29d98df30b"
     }
   ]
 }
